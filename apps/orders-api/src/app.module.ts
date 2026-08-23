@@ -2,6 +2,7 @@ import { RabbitMqAsyncApiDocsModule } from "@awilixify-example-platform/rabbitmq
 import { createModule, type ModuleDef } from "awilixify";
 
 import { HealthModule } from "./integrations/health/health.module.js";
+import { AlertTestsModule } from "./modules/alert-tests/alert-tests.module.js";
 import { FulfillmentModule } from "./modules/fulfillment/fulfillment.module.js";
 import { OrdersModule } from "./modules/orders/orders.module.js";
 
@@ -20,6 +21,7 @@ type AppModuleDef = ModuleDef<{
 	imports: [
 		typeof MessagingDocsModule,
 		typeof HealthModule,
+		typeof AlertTestsModule,
 		typeof OrdersModule,
 		typeof FulfillmentModule,
 	];
@@ -27,5 +29,11 @@ type AppModuleDef = ModuleDef<{
 
 export const AppModule = createModule<AppModuleDef>({
 	name: "AppModule",
-	imports: [MessagingDocsModule, HealthModule, OrdersModule, FulfillmentModule],
+	imports: [
+		MessagingDocsModule,
+		HealthModule,
+		AlertTestsModule,
+		OrdersModule,
+		FulfillmentModule,
+	],
 });

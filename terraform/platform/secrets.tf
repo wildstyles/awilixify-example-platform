@@ -14,6 +14,17 @@ resource "aws_secretsmanager_secret" "rabbitmq" {
   description = "RabbitMQ credentials synchronized into EKS"
 }
 
+# Terraform owns the Telegram secret container but not the bot token value.
+# Enter this JSON manually after applying the platform stack so the token never
+# enters Terraform configuration, plans, or state:
+# {
+#   "bot-token": "<token-from-botfather>"
+# }
+resource "aws_secretsmanager_secret" "telegram" {
+  name        = "${var.project_name}/telegram"
+  description = "Telegram bot token used by Alertmanager"
+}
+
 # Grafana's local administrator is infrastructure-owned, so Terraform creates
 # a stable random password and stores it in the persistent Secrets Manager
 # secret. The sensitive value is also present in the encrypted Terraform state;

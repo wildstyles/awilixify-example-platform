@@ -1,0 +1,130 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: application-alerts
+  labels:
+    # kube-prometheus-stack's default rule selector discovers this label.
+    release: monitoring
+spec:
+  # Short `for` durations make these alerts practical to trigger while
+  # learning. Production thresholds should use observed baselines and normally
+  # remain sustained for longer.
+  groups:
+    - name: application-resources
+      rules:
+        - alert: ApplicationContainerCPUApproachingLimit
+          expr: |
+            (
+              sum by (namespace, pod, container) (
+                rate(container_cpu_usage_seconds_total{
+                  namespace="awilixify-example-platform",
+                  container!="",
+                  image!=""
+                }[2m])
+              )
+              /
+              max by (namespace, pod, container) (
+                kube_pod_container_resource_limits{
+                  namespace="awilixify-example-platform",
+                  resource="cpu",
+                  unit="core"
+                } > 0
+              )
+            ) > 0.80
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Container CPU is close to its limit
+            description: >-
+              {{ $labels.namespace }}/{{ $labels.pod }} container
+              {{ $labels.container }} has used more than 80% of its CPU limit
+              for two minutes.
+
+        - alert: ApplicationContainerMemoryApproachingLimit
+          expr: |
+            (
+              max by (namespace, pod, container) (
+                container_memory_working_set_bytes{
+                  namespace="awilixify-example-platform",
+                  container!="",
+                  image!=""
+                }
+              )
+              /
+              max by (namespace, pod, container) (
+                kube_pod_container_resource_limits{
+                  namespace="awilixify-example-platform",
+                  resource="memory",
+                  unit="byte"
+                } > 0
+              )
+            ) > 0.85
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Container memory is close to its limit
+            description: >-
+              {{ $labels.namespace }}/{{ $labels.pod }} container
+              {{ $labels.container }} has used more than 85% of its memory
+              limit for two minutes and is at risk of being OOM-killed.
+
+        - alert: ApplicationDeploymentUnavailable
+          expr: |
+            max by (namespace, deployment) (
+              kube_deployment_status_replicas_available{
+                namespace="awilixify-example-platform"
+              }
+            )
+              <
+            max by (namespace, deployment) (
+              kube_deployment_spec_replicas{
+                namespace="awilixify-example-platform"
+              }
+            )
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Application deployment has unavailable replicas
+            description: >-
+              Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has
+              fewer available replicas than desired for two minutes.
+
+        - alert: ApplicationContainerRestarting
+          expr: |
+            increase(kube_pod_container_status_restarts_total{
+              namespace="awilixify-example-platform"
+            }[10m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: Application container is restarting repeatedly
+            description: >-
+              {{ $labels.namespace }}/{{ $labels.pod }} container
+              {{ $labels.container }} restarted more than twice in ten
+              minutes.
+
+    - name: application-http
+      rules:
+        - alert: ApplicationHighP95Latency
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le, service, http_request_method, http_route) (
+                rate(traces_spanmetrics_latency_bucket{
+                  span_kind="SPAN_KIND_SERVER",
+                  http_route!=""
+                }[2m])
+              )
+            ) > 8
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: HTTP endpoint p95 latency exceeds eight seconds
+            description: >-
+              {{ $labels.service }} {{ $labels.http_request_method }}
+              {{ $labels.http_route }} has exceeded eight seconds at p95 for
+              one minute.

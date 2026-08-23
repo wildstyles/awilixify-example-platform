@@ -4,6 +4,7 @@
 	"private": true,
 	"packageManager": "pnpm@10.34.4",
 	"scripts": {
+		"alert:test:latency": "k6 run scripts/alert-tests/latency.js",
 		"ai:init": "awilixify devtools init-ai",
 		"build": "turbo run build",
 		"dev": "docker compose up --detach rabbitmq && concurrently --kill-others --names services,ui --prefix-colors cyan,green \"turbo run dev\" \"docker compose up devtools-ui\"",

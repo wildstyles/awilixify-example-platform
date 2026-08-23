@@ -1,0 +1,11 @@
+{{/*
+Helm installs only manifests rendered from the templates directory. The actual
+PrometheusRule manifests live under resources so Helm does not interpret their
+Prometheus template variables (for example, label substitutions in alert
+annotations). Files.Get emits each rule file as raw YAML, while this template
+makes Helm include and manage those resources as part of the rules release.
+*/}}
+{{- range $path, $_ := .Files.Glob "resources/*.yaml" }}
+---
+{{ $.Files.Get $path }}
+{{- end }}

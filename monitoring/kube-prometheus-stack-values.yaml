@@ -3,8 +3,46 @@
 # their Pods or when the EKS stack is destroyed.
 
 alertmanager:
-  # Add Alertmanager when notification routing becomes part of the exercise.
-  enabled: false
+  # Prometheus evaluates alert rules; Alertmanager groups their state and sends
+  # repository-owned application alerts to the private Telegram chat below.
+  enabled: true
+  config:
+    route:
+      group_by: [alertname, namespace]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: "null"
+      routes:
+        # Keep the always-firing Watchdog and chart-provided cluster alerts out
+        # of the personal test chat. Repository rules use the Application
+        # prefix, so this route exercises only alerts owned by this project.
+        - receiver: telegram
+          matchers:
+            - 'alertname =~ "Application.*"'
+        - receiver: "null"
+          matchers:
+            - 'alertname = "Watchdog"'
+    receivers:
+      - name: "null"
+      - name: telegram
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
+            chat_id: 408201853
+            send_resolved: true
+  alertmanagerSpec:
+    retention: 6h
+    # External Secrets creates this Secret from AWS before Alertmanager mounts
+    # it at /etc/alertmanager/secrets/alertmanager-telegram.
+    secrets:
+      - alertmanager-telegram
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
 
 defaultRules:
   rules:
@@ -53,6 +91,23 @@ extraManifests:
       dataFrom:
         - extract:
             key: awilixify-example-platform/grafana
+  - apiVersion: external-secrets.io/v1
+    kind: ExternalSecret
+    metadata:
+      name: alertmanager-telegram
+    spec:
+      refreshInterval: 1h
+      secretStoreRef:
+        name: aws-secrets-manager
+        kind: SecretStore
+      target:
+        name: alertmanager-telegram
+        creationPolicy: Owner
+      data:
+        - secretKey: bot-token
+          remoteRef:
+            key: awilixify-example-platform/telegram
+            property: bot-token
 
 grafana:
   # Keep Grafana private. Use kubectl port-forward as documented instead of

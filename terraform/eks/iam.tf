@@ -86,6 +86,10 @@ data "aws_secretsmanager_secret" "grafana" {
   name = "${local.project}/grafana"
 }
 
+data "aws_secretsmanager_secret" "telegram" {
+  name = "${local.project}/telegram"
+}
+
 # This policy grants read-only access to only the secrets synchronized into
 # Kubernetes by External Secrets Operator.
 data "aws_iam_policy_document" "external_secrets" {
@@ -97,6 +101,7 @@ data "aws_iam_policy_document" "external_secrets" {
     resources = [
       data.aws_secretsmanager_secret.grafana.arn,
       data.aws_secretsmanager_secret.rabbitmq.arn,
+      data.aws_secretsmanager_secret.telegram.arn,
     ]
   }
 }

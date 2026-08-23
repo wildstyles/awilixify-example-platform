@@ -25,13 +25,8 @@
 - [x] Add Prometheus and Grafana monitoring
 - [x] Add OpenTelemetry HTTP and RabbitMQ tracing with Collector and Tempo
 - [ ] Add dashboards and alerts for Kubernetes, applications, and RabbitMQ
-- [ ] Send structured container logs to Amazon CloudWatch Logs
+- [x] Send structured container logs to Amazon CloudWatch Logs
 - [ ] Test manual Helm rollback and add automatic rollback on failure
-- [ ] Deploy images by digest and record deployment provenance
 - [ ] Test HPA, Pod replacement, node failure, CPU limits, and OOM recovery
 - [ ] Add NetworkPolicies and authenticate the public DevTools UI
-- [ ] Add RabbitMQ persistence and try the RabbitMQ operators
-- [ ] Compare in-cluster RabbitMQ with Amazon MQ for RabbitMQ
-- [ ] Add AWS Budgets and cost alerts
-- [ ] Add isolated pull-request preview environments and cleanup
 - [ ] Try blue/green and canary deployments

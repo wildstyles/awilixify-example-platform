@@ -84,8 +84,9 @@ data "aws_iam_policy_document" "github_terraform" {
     resources = ["*"]
   }
 
-  # The persistent platform stack owns the RabbitMQ and Grafana secrets. The
-  # RabbitMQ value is entered manually; Terraform generates the Grafana value.
+  # The persistent platform stack owns the RabbitMQ, Telegram, and Grafana
+  # secrets. RabbitMQ and Telegram values are entered manually; Terraform
+  # generates the Grafana value.
   statement {
     actions = [
       "secretsmanager:CreateSecret",
@@ -101,7 +102,8 @@ data "aws_iam_policy_document" "github_terraform" {
   }
 
   # Terraform creates and then reads back the generated Grafana secret version.
-  # Keep value access scoped away from the manually managed RabbitMQ secret.
+  # Keep value access scoped away from the manually managed RabbitMQ and
+  # Telegram secrets.
   statement {
     actions = [
       "secretsmanager:GetSecretValue",

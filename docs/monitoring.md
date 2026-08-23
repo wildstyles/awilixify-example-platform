@@ -299,11 +299,11 @@ The `READY` value counts containers inside a Pod, not Pods. For example,
 
 ### Dashboards and alerts
 
-- [ ] Create CPU and memory alerts based on Pod limits.
-- [ ] Alert on Pod restarts and unavailable replicas.
+- [x] Create CPU and memory alerts based on container limits.
+- [x] Alert on repeated container restarts and unavailable replicas.
 - [ ] Alert on a sustained application error rate.
-- [ ] Alert when p95 response latency stays above seven seconds.
-- [ ] Configure Alertmanager delivery to Slack, email, or another receiver.
+- [x] Alert when p95 response latency stays above eight seconds.
+- [x] Configure Alertmanager delivery to Telegram.
 - [ ] Trigger each alert deliberately and verify both firing and recovery
       notifications.
 

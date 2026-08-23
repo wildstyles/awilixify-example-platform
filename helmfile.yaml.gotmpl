@@ -169,3 +169,14 @@ releases:
     set:
       - name: grafana.dashboards.default.application-rpc.json
         file: monitoring/dashboards/application-rpc.json
+
+  - name: monitoring-rules
+    namespace: monitoring
+    chart: ./monitoring/rules
+    timeout: 300
+    needs:
+      # PrometheusRule is installed by kube-prometheus-stack and consumed by
+      # the Prometheus instance that release manages.
+      - monitoring/monitoring
+    labels:
+      tier: observability
