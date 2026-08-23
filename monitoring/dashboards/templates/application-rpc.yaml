@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: application-rpc-dashboard
+  labels:
+    # Grafana's dashboard sidecar watches ConfigMaps with this label and copies
+    # their JSON files into the directory scanned by the dashboard provider.
+    grafana_dashboard: "1"
+data:
+  application-rpc.json: |-
+{{ .Files.Get "application-rpc.json" | nindent 4 }}

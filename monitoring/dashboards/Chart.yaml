@@ -1,0 +1,5 @@
+apiVersion: v2
+name: awilixify-monitoring-dashboards
+description: Repository-owned Grafana dashboards
+type: application
+version: 0.1.0
