@@ -24,9 +24,6 @@
 - [x] Verify the first live EKS deployment and public HTTPS endpoints
 - [x] Add Prometheus and Grafana monitoring
 - [x] Add OpenTelemetry HTTP and RabbitMQ tracing with Collector and Tempo
-- [ ] Add dashboards and alerts for Kubernetes, applications, and RabbitMQ
+- [x] Add dashboards and alerts for Kubernetes, applications, and RabbitMQ
 - [x] Send structured container logs to Amazon CloudWatch Logs
-- [ ] Test manual Helm rollback and add automatic rollback on failure
-- [ ] Test HPA, Pod replacement, node failure, CPU limits, and OOM recovery
-- [ ] Add NetworkPolicies and authenticate the public DevTools UI
-- [ ] Try blue/green and canary deployments
+- [x] Test manual Helm rollback and add automatic rollback on failure
