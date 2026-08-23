@@ -115,7 +115,8 @@ spec:
               sum by (le, service, http_request_method, http_route) (
                 rate(traces_spanmetrics_latency_bucket{
                   span_kind="SPAN_KIND_SERVER",
-                  http_route!=""
+                  http_route!="",
+                  http_route!~"/__devtools/.*"
                 }[2m])
               )
             ) > 8

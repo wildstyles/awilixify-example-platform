@@ -52,7 +52,7 @@
 											},
 											"spec": {
 												"editorMode": "code",
-												"expr": "sum by (\n  service,\n  http_request_method,\n  http_route\n) (\n  rate(\n    traces_spanmetrics_calls_total{\n      span_kind=\"SPAN_KIND_SERVER\",\n      http_route!=\"\"\n    }[1m]\n  )\n)",
+																"expr": "sum by (\n  service,\n  http_request_method,\n  http_route\n) (\n  rate(\n    traces_spanmetrics_calls_total{\n      span_kind=\"SPAN_KIND_SERVER\",\n      http_route!=\"\",\n      http_route!~\"/__devtools/.*\"\n    }[1m]\n  )\n)",
 												"instant": false,
 												"key": "rpc-request-rate",
 												"legendFormat": "{{service}} {{http_request_method}} {{http_route}}",
@@ -166,7 +166,7 @@
 											},
 											"spec": {
 												"editorMode": "code",
-												"expr": "histogram_quantile(\n  0.95,\n  sum by (\n    le,\n    service,\n    http_request_method,\n    http_route\n  ) (\n    rate(\n      traces_spanmetrics_latency_bucket{\n        span_kind=\"SPAN_KIND_SERVER\",\n        http_route!=\"\"\n      }[2m]\n    )\n  )\n)",
+																"expr": "histogram_quantile(\n  0.95,\n  sum by (\n    le,\n    service,\n    http_request_method,\n    http_route\n  ) (\n    rate(\n      traces_spanmetrics_latency_bucket{\n        span_kind=\"SPAN_KIND_SERVER\",\n        http_route!=\"\",\n        http_route!~\"/__devtools/.*\"\n      }[2m]\n    )\n  )\n)",
 												"instant": false,
 												"key": "rpc-p95-latency",
 												"legendFormat": "{{service}} {{http_request_method}} {{http_route}}",
