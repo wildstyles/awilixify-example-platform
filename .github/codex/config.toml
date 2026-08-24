@@ -1,0 +1,17 @@
+# Allow the issue agent to edit the checkout and reach only the deployed
+# application and DevTools hosts. The network proxy enforces this allowlist.
+default_permissions = "ai-issue"
+
+[features]
+network_proxy = true
+
+[permissions.ai-issue]
+description = "Workspace edits with access to the deployed Awilixify showcase."
+extends = ":workspace"
+
+[permissions.ai-issue.network]
+enabled = true
+
+[permissions.ai-issue.network.domains]
+"api.awilixify.site" = "allow"
+"devtools.awilixify.site" = "allow"
