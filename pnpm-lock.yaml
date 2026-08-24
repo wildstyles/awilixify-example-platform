@@ -36,8 +36,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/rabbitmq
       '@awilixify/devtools':
-        specifier: ^0.2.3
-        version: 0.2.3(awilix@12.1.1)(awilixify@3.2.1(awilix@12.1.1))
+        specifier: ^0.2.4
+        version: 0.2.4(awilix@12.1.1)(awilixify@3.2.2(awilix@12.1.1))
       '@fastify/swagger':
         specifier: ^9.7.0
         version: 9.8.1
@@ -51,8 +51,8 @@ importers:
         specifier: ^12.0.5
         version: 12.1.1
       awilixify:
-        specifier: ^3.2.1
-        version: 3.2.1(awilix@12.1.1)
+        specifier: ^3.2.2
+        version: 3.2.2(awilix@12.1.1)
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -85,8 +85,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/rabbitmq
       '@awilixify/devtools':
-        specifier: ^0.2.3
-        version: 0.2.3(awilix@12.1.1)(awilixify@3.2.1(awilix@12.1.1))
+        specifier: ^0.2.4
+        version: 0.2.4(awilix@12.1.1)(awilixify@3.2.2(awilix@12.1.1))
       '@fastify/swagger':
         specifier: ^9.7.0
         version: 9.8.1
@@ -100,8 +100,8 @@ importers:
         specifier: ^12.0.5
         version: 12.1.1
       awilixify:
-        specifier: ^3.2.1
-        version: 3.2.1(awilix@12.1.1)
+        specifier: ^3.2.2
+        version: 3.2.2(awilix@12.1.1)
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -122,8 +122,8 @@ importers:
         specifier: 1.9.1
         version: 1.9.1
       awilixify:
-        specifier: ^3.2.1
-        version: 3.2.1(awilix@12.1.1)
+        specifier: ^3.2.2
+        version: 3.2.2(awilix@12.1.1)
       pino:
         specifier: ^10.3.1
         version: 10.3.1
@@ -181,8 +181,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1
       awilixify:
-        specifier: ^3.2.1
-        version: 3.2.1(awilix@12.1.1)
+        specifier: ^3.2.2
+        version: 3.2.2(awilix@12.1.1)
 
 packages:
 
@@ -271,11 +271,11 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@awilixify/devtools@0.2.3':
-    resolution: {integrity: sha512-DdZWMRzx54P5CVRLJtZaWJHNBINUoo0MisEXTUsum4xxiGOGixb33IlpiFrm6aqu7kTh4FoopxVN9TjCnWeGCw==}
+  '@awilixify/devtools@0.2.4':
+    resolution: {integrity: sha512-Yt0SabKqbiQZ0n9ggTl+agr3HBuqCNC7c72rhy848sfPXY9GpGs2bXAVJQXLh36V4PudRkpX9DxlGEN0ICt3pA==}
     peerDependencies:
       awilix: '>=9.0.0'
-      awilixify: '>=3.1.3'
+      awilixify: '>=3.2.2'
 
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
@@ -1282,8 +1282,8 @@ packages:
     resolution: {integrity: sha512-A93ak7Ypot8YlkfulCBL4GCkZozuwdfwOJs+4l8+svJYCfXKuokLxWe/usTiatN1dlPOdT5HO0MBpNNTzZSWug==}
     engines: {node: '>=16.3.0'}
 
-  awilixify@3.2.1:
-    resolution: {integrity: sha512-QDzdPEEYTa03SN11eQWnF3aJm4/x1W38ZnjQedwC/k82qmQekeWjhsaEdBg8JyqHvhil7mCeOVoD6cemiIWLng==}
+  awilixify@3.2.2:
+    resolution: {integrity: sha512-sUwRimbSqSH2Qhlkq0YqLmScgKxC2vcPRMbYXgI6fmDN+n9/vihDNgk2YWFG5N5VxcPE5cs3p7O7jqzoVHnrVA==}
     peerDependencies:
       awilix: '>=9.0.0'
 
@@ -3035,14 +3035,14 @@ snapshots:
       - '@swc/wasm'
       - encoding
 
-  '@awilixify/devtools@0.2.3(awilix@12.1.1)(awilixify@3.2.1(awilix@12.1.1))':
+  '@awilixify/devtools@0.2.4(awilix@12.1.1)(awilixify@3.2.2(awilix@12.1.1))':
     dependencies:
       '@fastify/cors': 11.3.0
       '@fastify/swagger': 9.8.1
       '@fastify/swagger-ui': 6.1.0
       '@sinclair/typebox': 0.34.52
       awilix: 12.1.1
-      awilixify: 3.2.1(awilix@12.1.1)
+      awilixify: 3.2.2(awilix@12.1.1)
       fastify: 5.10.0
       ts-morph: 28.0.0
     transitivePeerDependencies:
@@ -4169,7 +4169,7 @@ snapshots:
     dependencies:
       fast-glob: 3.3.3
 
-  awilixify@3.2.1(awilix@12.1.1):
+  awilixify@3.2.2(awilix@12.1.1):
     dependencies:
       awilix: 12.1.1
 

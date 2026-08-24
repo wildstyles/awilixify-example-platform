@@ -21,6 +21,6 @@
 		"@sinclair/typebox": "^0.34.49",
 		"amqp-connection-manager": "^5.0.0",
 		"amqplib": "^2.0.1",
-		"awilixify": "^3.2.1"
+		"awilixify": "^3.2.2"
 	}
 }

@@ -5,9 +5,9 @@ import amqp, {
 } from "amqp-connection-manager";
 import type { ConsumeMessage, Options } from "amqplib";
 import {
+	AWILIXIFY_TRACE_CONTEXT_HEADER,
 	getTracePropagationHeaders,
 	runWithTraceparent,
-	TRACEPARENT_HEADER,
 } from "awilixify/devtools";
 
 import type {
@@ -146,7 +146,7 @@ export class RabbitMqRegistry {
 function getRabbitTraceparent(
 	message: ConsumeMessage,
 ): string | string[] | undefined {
-	const value = message.properties.headers?.[TRACEPARENT_HEADER];
+	const value = message.properties.headers?.[AWILIXIFY_TRACE_CONTEXT_HEADER];
 
 	if (typeof value === "string") return value;
 	if (Array.isArray(value)) {
