@@ -1,0 +1,217 @@
+name: AI issue investigation
+
+on:
+  issues:
+    types:
+      - labeled
+
+concurrency:
+  group: ai-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  investigate:
+    if: >-
+      github.event.label.name == 'ai-issue' &&
+      github.event.issue.state == 'open' &&
+      github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
+
+    steps:
+      - name: Check out default branch without stored credentials
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Reject a duplicate issue branch
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const branch = `ai/issue-${context.issue.number}`;
+            try {
+              await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `heads/${branch}`,
+              });
+            } catch (error) {
+              if (error.status === 404) return;
+              throw error;
+            }
+
+            core.setFailed(`Branch ${branch} already exists; refusing a duplicate run.`);
+
+      # Post visible feedback in the triggering issue's conversation timeline.
+      - name: Announce investigation
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `AI investigation started: ${runUrl}`,
+            });
+
+      # The checkout stores no Git credential and the token is not passed to the
+      # Codex step. The static publish job performs repository writes.
+      - name: Investigate issue and propose fix
+        id: codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: .github/codex/prompts/ai-issue.md
+          output-file: ${{ runner.temp }}/codex-report.md
+          sandbox: workspace-write
+          codex-args: >-
+            ["--ephemeral", "--config",
+            "sandbox_workspace_write.network_access=true"]
+
+      - name: Capture proposed patch
+        id: patch
+        shell: bash
+        run: |
+          git add --all
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            git diff --cached --binary > "${RUNNER_TEMP}/codex.patch"
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # Jobs run on separate runners, so upload the patch and report for the
+      # publish job. Skip this when Codex did not produce a code change.
+      - name: Upload patch and report for publish job
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-issue-${{ github.event.issue.number }}
+          path: |
+            ${{ runner.temp }}/codex.patch
+            ${{ runner.temp }}/codex-report.md
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Report no proposed change
+        if: steps.patch.outputs.changed == 'false'
+        uses: actions/github-script@v7
+        env:
+          REPORT_PATH: ${{ runner.temp }}/codex-report.md
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const fs = require("fs");
+            const report = fs.existsSync(process.env.REPORT_PATH)
+              ? fs.readFileSync(process.env.REPORT_PATH, "utf8")
+              : "Codex completed without a report.";
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `AI investigation completed without a proposed code change.\n\n${report}`,
+            });
+
+      - name: Report workflow failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `AI investigation failed before creating a draft PR: ${runUrl}`,
+            });
+
+  publish:
+    needs: investigate
+    if: needs.investigate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Download investigation result
+        uses: actions/download-artifact@v5
+        with:
+          name: ai-issue-${{ github.event.issue.number }}
+          path: ${{ runner.temp }}/ai-issue
+
+      - name: Apply patch and push issue branch
+        env:
+          BRANCH_NAME: ai/issue-${{ github.event.issue.number }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        shell: bash
+        run: |
+          git switch --create "${BRANCH_NAME}"
+          git apply --index "${RUNNER_TEMP}/ai-issue/codex.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix: investigate issue #${ISSUE_NUMBER}"
+          git push origin "HEAD:${BRANCH_NAME}"
+
+      - name: Create labeled draft PR
+        uses: actions/github-script@v7
+        env:
+          REPORT_PATH: ${{ runner.temp }}/ai-issue/codex-report.md
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const fs = require("fs");
+            const branch = `ai/issue-${context.issue.number}`;
+            const report = fs.readFileSync(process.env.REPORT_PATH, "utf8");
+            const pull = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              base: context.payload.repository.default_branch,
+              head: branch,
+              title: `fix: ${context.payload.issue.title}`,
+              body: `${report}\n\nFixes #${context.issue.number}`,
+              draft: true,
+            });
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pull.data.number,
+              labels: ["ai-issue"],
+            });
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `AI investigation opened draft PR #${pull.data.number}: ${pull.data.html_url}`,
+            });
+
+      - name: Report publishing failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `AI produced a patch, but branch or draft PR creation failed: ${runUrl}`,
+            });

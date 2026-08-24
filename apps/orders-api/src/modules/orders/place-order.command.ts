@@ -16,9 +16,19 @@ export class PlaceOrderCommandHandler
 		Response
 	>;
 
-	constructor(private readonly ordersService: Deps["ordersService"]) {}
+	constructor(
+		private readonly ordersService: Deps["ordersService"],
+		private readonly warehouseMessagingClient: Deps["warehouseMessagingClient"],
+	) {}
 
 	async executor(payload: Payload): Promise<Response> {
-		return this.ordersService.placeOrder(payload);
+		const order = await this.ordersService.placeOrder(payload);
+
+		await this.warehouseMessagingClient.reserveInventory({
+			lines: payload.lines,
+			orderId: order.id,
+		});
+
+		return order;
 	}
 }
